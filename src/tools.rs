@@ -7,15 +7,12 @@ use std::collections::HashMap;
 use rmcp::{
     handler::server::{router::tool::ToolRouter, wrapper::Parameters},
     model::*,
-    schemars, tool, tool_handler, tool_router,
-    ErrorData as McpError, ServerHandler,
+    schemars, tool, tool_handler, tool_router, ErrorData as McpError, ServerHandler,
 };
 use serde::Deserialize;
 
 use crate::client::{Category, HnClient, SearchSort};
-use crate::types::{
-    unix_to_iso, CommentNode, ItemDetail, SearchHit, StorySummary, UserProfile,
-};
+use crate::types::{unix_to_iso, CommentNode, ItemDetail, SearchHit, StorySummary, UserProfile};
 
 const DEFAULT_STORY_LIMIT: u32 = 30;
 const MAX_STORY_LIMIT: u32 = 100;
@@ -137,7 +134,10 @@ impl HackerNews {
         Parameters(args): Parameters<GetStoriesArgs>,
     ) -> Result<CallToolResult, McpError> {
         let category: Category = args.category.unwrap_or(CategoryArg::Top).into();
-        let limit = args.limit.unwrap_or(DEFAULT_STORY_LIMIT).clamp(1, MAX_STORY_LIMIT) as usize;
+        let limit = args
+            .limit
+            .unwrap_or(DEFAULT_STORY_LIMIT)
+            .clamp(1, MAX_STORY_LIMIT) as usize;
 
         let mut ids = self.client.story_ids(category).await.map_err(internal)?;
         ids.truncate(limit);
@@ -198,11 +198,7 @@ impl HackerNews {
     #[tool(
         description = "Look up a Hacker News user profile by username (case-sensitive). Returns \
             karma, the about/bio text, account creation date, and how many items they've submitted.",
-        annotations(
-            title = "Get HN user",
-            read_only_hint = true,
-            open_world_hint = true
-        )
+        annotations(title = "Get HN user", read_only_hint = true, open_world_hint = true)
     )]
     async fn get_user(
         &self,
@@ -230,11 +226,7 @@ impl HackerNews {
             stories or comments by keyword, author, or popularity — sort by 'relevance' (default) \
             or 'date'. Filter with tags (story, comment, ask_hn, show_hn, front_page) and min_points. \
             Returns hits with title, author, points, comment count, date, and URLs.",
-        annotations(
-            title = "Search HN",
-            read_only_hint = true,
-            open_world_hint = true
-        )
+        annotations(title = "Search HN", read_only_hint = true, open_world_hint = true)
     )]
     async fn search(
         &self,
@@ -333,11 +325,7 @@ impl HackerNews {
 
         fn assemble(id: u64, map: &HashMap<u64, Raw>) -> Option<CommentNode> {
             let raw = map.get(&id)?;
-            let replies = raw
-                .kids
-                .iter()
-                .filter_map(|k| assemble(*k, map))
-                .collect();
+            let replies = raw.kids.iter().filter_map(|k| assemble(*k, map)).collect();
             Some(CommentNode {
                 id,
                 by: raw.by.clone(),

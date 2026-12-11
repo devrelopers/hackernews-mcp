@@ -144,8 +144,7 @@ impl HnClient {
         let url = format!("{ALGOLIA_BASE}/{path}");
         let hits_per_page = hits_per_page.to_string();
 
-        let mut params: Vec<(&str, &str)> =
-            vec![("query", query), ("hitsPerPage", &hits_per_page)];
+        let mut params: Vec<(&str, &str)> = vec![("query", query), ("hitsPerPage", &hits_per_page)];
         if let Some(tags) = tags {
             params.push(("tags", tags));
         }
